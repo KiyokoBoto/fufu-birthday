@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>夏日奔赴 · fufu 生日解谜</title>
+    <style>
+        /* ============================================================
+                   全局重置 & 基础
+                   ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-primary: #ede7e0;
+            --text-secondary: #b8ad9e;
+            --gold: #e8c9a0;
+            --gold-dim: rgba(232, 201, 160, 0.15);
+            --gold-glow: rgba(232, 201, 160, 0.08);
+            --rose: #d4a0a0;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-sans: -apple-system, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --page-height: 100vh;
+            --page-height: 100dvh;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            height: var(--page-height);
+            overflow: hidden;
+            background: var(--bg-primary);
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            touch-action: manipulation;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        /* ============================================================
+                   页面容器
+                   ============================================================ */
+        .page {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            height: var(--page-height);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px calc(20px + var(--safe-bottom));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1), transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transform: scale(0.97) translateY(10px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            z-index: 1;
+            background: var(--bg-primary);
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        .page.exit {
+            opacity: 0;
+            transform: scale(0.95) translateY(-6px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ============================================================
+                   滚动容器
+                   ============================================================ */
+        .scroll-wrap {
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            max-height: 90dvh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 0;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .scroll-wrap::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* ============================================================
+                   卡片
+                   ============================================================ */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(24px) saturate(1.1);
+            -webkit-backdrop-filter: blur(24px) saturate(1.1);
+            border-radius: 28px;
+            padding: 24px 20px 28px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-title {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 320;
+            letter-spacing: 0.06em;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .card-sub {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-align: center;
+            opacity: 0.5;
+            margin-bottom: 10px;
+            letter-spacing: 0.15em;
+        }
+        .card-desc {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 8px;
+            opacity: 0.65;
+            letter-spacing: 0em;
+        }
+
+        /* ============================================================
+                   按钮
+                   ============================================================ */
+        .btn-primary {
+            background: transparent;
+            border: 1px solid rgba(232, 201, 160, 0.15);
+            color: var(--gold);
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+            backdrop-filter: blur(4px);
+            background: rgba(232, 201, 160, 0.02);
+            width: 100%;
+            margin-top: 4px;
+            font-family: var(--font-sans);
+        }
+        .btn-primary:active {
+            transform: scale(0.96);
+            background: rgba(232, 201, 160, 0.06);
+            border-color: rgba(232, 201, 160, 0.25);
+        }
+        .btn-primary:disabled {
+            opacity: 0.2;
+            transform: none !important;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.3s;
+            font-family: var(--font-sans);
+            width: 100%;
+            margin-top: 6px;
+        }
+        .btn-secondary:active {
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* 默认隐藏返回最终关按钮，仅当从最终关跳转时显示 */
+        .return-final-btn {
+            display: none;
+        }
+        .return-final-btn.show {
+            display: block;
+        }
+
+        /* ============================================================
+                   礼物按钮（最终页浮现）
+                   ============================================================ */
+        .btn-gift {
+            background: transparent;
+            border: 1px solid rgba(232, 201, 160, 0.2);
+            color: var(--gold);
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.4s ease;
+            font-family: var(--font-sans);
+            width: 100%;
+            margin-top: 10px;
+            position: relative;
+            z-index: 2;
+            background: rgba(232, 201, 160, 0.03);
+            box-shadow: 0 0 30px rgba(232, 201, 160, 0.02);
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.4s ease;
+        }
+        .btn-gift.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            box-shadow: 0 0 50px rgba(232, 201, 160, 0.06);
+        }
+        .btn-gift:hover,
+        .btn-gift:active {
+            background: rgba(232, 201, 160, 0.06);
+            border-color: rgba(232, 201, 160, 0.3);
+            box-shadow: 0 0 60px rgba(232, 201, 160, 0.08);
+            transform: scale(1.02);
+        }
+        .btn-gift:active {
+            transform: scale(0.96);
+        }
+        .btn-gift .gift-icon {
+            display: inline-block;
+            animation: giftPulse 2s ease-in-out infinite;
+        }
+        @keyframes giftPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* ============================================================
+                   输入框
+                   ============================================================ */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 10px 0 12px;
+        }
+        .input-group input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            text-align: center;
+            letter-spacing: 0.2em;
+            outline: none;
+            transition: border 0.3s, box-shadow 0.3s;
+            font-family: var(--font-sans);
+        }
+        .input-group input:focus {
+            border-color: rgba(232, 201, 160, 0.15);
+            box-shadow: 0 0 30px rgba(232, 201, 160, 0.02);
+        }
+        .input-group input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.15;
+            letter-spacing: 0.1em;
+        }
+
+        /* ============================================================
+                   反馈
+                   ============================================================ */
+        .feedback {
+            text-align: center;
+            min-height: 24px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            opacity: 0.4;
+            margin-top: 8px;
+            transition: all 0.3s;
+            letter-spacing: 0.05em;
+        }
+        .feedback.error {
+            color: #d4a0a0;
+            opacity: 0.8;
+            animation: shake 0.4s ease;
+        }
+        .feedback.success {
+            color: var(--gold);
+            opacity: 1;
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-5px);
+            }
+            40% {
+                transform: translateX(5px);
+            }
+            60% {
+                transform: translateX(-3px);
+            }
+            80% {
+                transform: translateX(3px);
+            }
+        }
+
+        /* ============================================================
+                   提示系统
+                   ============================================================ */
+        .hint-system {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+        .hint-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.6rem;
+            opacity: 0.2;
+            padding: 4px 0;
+            cursor: pointer;
+            touch-action: manipulation;
+            letter-spacing: 0.1em;
+            transition: opacity 0.3s;
+            text-align: center;
+            font-family: var(--font-sans);
+        }
+        .hint-btn:active {
+            opacity: 0.5;
+        }
+        .hint-content {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            line-height: 1.6;
+            padding: 0 4px;
+            text-align: center;
+        }
+        .hint-content.open {
+            opacity: 0.6;
+            max-height: 120px;
+            padding: 6px 4px;
+        }
+        .hint-content.ultimate {
+            color: var(--gold);
+            opacity: 0.7;
+        }
+
+        /* ============================================================
+                   序章
+                   ============================================================ */
+        #page-prologue {
+            background: radial-gradient(ellipse at 50% 40%, #0e0e18 0%, #060608 90%);
+            justify-content: center;
+            text-align: center;
+        }
+        #page-prologue .archive-icon {
+            font-size: 2.4rem;
+            opacity: 0.15;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.4em;
+        }
+        #page-prologue .archive-title {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            opacity: 0.5;
+            margin-bottom: 0.4rem;
+        }
+        #page-prologue .archive-sub {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            color: var(--text-secondary);
+            opacity: 0.2;
+            margin-bottom: 2.4rem;
+        }
+        #page-prologue .hold-hint {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            opacity: 0.15;
+            letter-spacing: 0.15em;
+            margin-top: 1.6rem;
+            transition: opacity 1s;
+        }
+        #page-prologue .hold-hint.active {
+            opacity: 0.4;
+        }
+        .hold-progress {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(232, 201, 160, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 0.5rem;
+            color: var(--gold);
+            opacity: 0.2;
+            transition: all 0.3s;
+        }
+        .hold-progress.filling {
+            border-color: rgba(232, 201, 160, 0.3);
+            opacity: 0.6;
+        }
+
+        /* ============================================================
+                   第一关：图片考古
+                   ============================================================ */
+        .photo-archaeology {
+            position: relative;
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #111120;
+            aspect-ratio: 4/3;
+            margin: 6px 0 12px;
+            touch-action: none;
+            cursor: pointer;
+        }
+        .photo-archaeology img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.5) contrast(0.8);
+            transition: filter 0.6s ease, transform 0.3s ease;
+            transform-origin: center center;
+        }
+        .photo-archaeology img.zoomed {
+            transform: scale(1.8);
+            cursor: zoom-out;
+        }
+        .photo-archaeology img.focused {
+            filter: blur(2px) brightness(0.7) contrast(1);
+        }
+        .photo-archaeology .zoom-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            opacity: 0.15;
+            letter-spacing: 0.05em;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 10px;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+        }
+        .photo-archaeology .hidden-digit {
+            position: absolute;
+            font-size: 1.2rem;
+            font-family: var(--font-serif);
+            color: var(--gold);
+            opacity: 0.08;
+            pointer-events: none;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        /* ============================================================
+                   第二关：QQ空间
+                   ============================================================ */
+        .field-guide {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 0 14px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            text-align: left;
+        }
+        .field-guide .step {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            opacity: 0.85;
+            line-height: 1.8;
+            padding: 2px 0;
+            letter-spacing: 0.02em;
+        }
+        .field-guide .step em {
+            color: var(--gold);
+            opacity: 0.85;
+            font-style: normal;
+        }
+
+        /* ============================================================
+                   奖励关：视频
+                   ============================================================ */
+        .video-wrapper {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 8px 0 14px;
+            background: #0a0a12;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            aspect-ratio: 16 / 9;
+            position: relative;
+        }
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            background: #0a0a12;
+        }
+        .video-wrapper video::-webkit-media-controls {
+            filter: invert(0.8) hue-rotate(180deg);
+        }
+
+        /* ============================================================
+                   最终关：碎片 + 浮动背景 + 逐行文字
+                   ============================================================ */
+        .shard-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 12px 0 16px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+        .shard-item {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(232, 201, 160, 0.04);
+            border: 1px solid rgba(232, 201, 160, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            opacity: 0.08;
+            transition: all 0.8s ease;
+            filter: grayscale(1);
+            font-family: var(--font-serif);
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            position: relative;
+        }
+        .shard-item.active {
+            opacity: 0.9;
+            filter: grayscale(0);
+            border-color: rgba(232, 201, 160, 0.12);
+            background: rgba(232, 201, 160, 0.05);
+            box-shadow: 0 0 40px rgba(232, 201, 160, 0.02);
+        }
+        .shard-item .icon {
+            font-size: 1.2rem;
+        }
+        .shard-item::after {
+            content: '↺';
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            font-size: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .shard-item.active::after {
+            opacity: 0.5;
+        }
+        .shard-item:active {
+            transform: scale(0.92);
+        }
+        .shard-label {
+            text-align: center;
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            opacity: 0.15;
+            letter-spacing: 0.05em;
+            margin-top: -4px;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 最终文字 - 逐行显示 */
+        .final-letter {
+            font-family: var(--font-serif);
+            font-size: 0.88rem;
+            line-height: 2.1;
+            color: var(--text-secondary);
+            text-align: justify;
+            padding: 8px 4px;
+            min-height: 160px;
+            opacity: 0.6;
+            letter-spacing: 0.03em;
+            position: relative;
+            z-index: 2;
+        }
+        .final-letter .line {
+            display: block;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            cursor: default;
+        }
+        .final-letter .line.visible {
+            opacity: 1;
+        }
+
+        /* 浮动背景层 */
+        .floating-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            border-radius: 28px;
+        }
+        .floating-layer .float-item {
+            position: absolute;
+            font-family: var(--font-serif);
+            color: var(--gold);
+            white-space: nowrap;
+            opacity: 0;
+            animation: floatAnim 4s ease forwards;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            text-shadow: 0 0 20px rgba(232, 201, 160, 0.1);
+        }
+        @keyframes floatAnim {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.8);
+            }
+            15% {
+                opacity: var(--target-opacity, 0.3);
+                transform: translateY(0) scale(1);
+            }
+            75% {
+                opacity: var(--target-opacity, 0.3);
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.9);
+            }
+        }
+
+        /* ============================================================
+                   礼物页面
+                   ============================================================ */
+        .gift-box {
+            font-size: 4rem;
+            text-align: center;
+            margin: 8px 0 12px;
+            animation: giftFloat 3s ease-in-out infinite;
+        }
+        @keyframes giftFloat {
+            0%,
+            100% {
+                transform: translateY(0) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-8px) rotate(2deg);
+            }
+        }
+        .gift-message {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            line-height: 2;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 4px 6px;
+            opacity: 0.7;
+            letter-spacing: 0.03em;
+        }
+        .gift-message .highlight {
+            color: var(--gold);
+            opacity: 0.9;
+        }
+
+        /* ============================================================
+                   粒子画布
+                   ============================================================ */
+        #particle-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============================================================
+                   音乐按钮
+                   ============================================================ */
+        .music-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            opacity: 0.1;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.4s;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .music-toggle:active {
+            opacity: 0.3;
+            transform: scale(0.9);
+        }
+        .music-toggle.playing {
+            opacity: 0.3;
+            border-color: rgba(232, 201, 160, 0.06);
+        }
+
+        /* ============================================================
+                   特效容器
+                   ============================================================ */
+        .effect-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            overflow: hidden;
+        }
+        .effect-container .sparkle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 16px rgba(232, 201, 160, 0.15);
+            animation: sparkleFall 3s ease-in forwards;
+            pointer-events: none;
+        }
+        @keyframes sparkleFall {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.4) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(15deg);
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(70vh) scale(0.2) rotate(45deg);
+            }
+        }
+        .effect-container .petal {
+            position: absolute;
+            width: 18px;
+            height: 12px;
+            background: radial-gradient(ellipse at 30% 30%, #f5d0c5, #d4a0a0);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0;
+            animation: petalFall 7s ease-in forwards;
+            pointer-events: none;
+            transform-origin: center;
+        }
+        @keyframes petalFall {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px) rotate(0deg) scale(0.5);
+            }
+            15% {
+                opacity: 0.6;
+                transform: translateY(10px) rotate(12deg) scale(1);
+            }
+            80% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(85vh) rotate(50deg) scale(0.3);
+            }
+        }
+
+        /* ============================================================
+                   转场遮罩
+                   ============================================================ */
+        .transition-overlay {
+            position: fixed;
+            inset: 0;
+            background: #0a0a12;
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .transition-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ============================================================
+                   光晕
+                   ============================================================ */
+        .glow-ring {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle, rgba(232, 201, 160, 0.02) 0%, transparent 70%);
+            width: 50vw;
+            height: 50vw;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulseGlow 8s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% {
+                opacity: 0.2;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            100% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+        }
+
+        /* ============================================================
+                   工具类
+                   ============================================================ */
+        .hidden {
+            display: none !important;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-4 {
+            margin-top: 4px;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-12 {
+            margin-top: 12px;
+        }
+        .mt-16 {
+            margin-top: 16px;
+        }
+        .gap-4 {
+            gap: 4px;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .flex-col {
+            display: flex;
+            flex-direction: column;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .op-0 {
+            opacity: 0;
+        }
+        .op-100 {
+            opacity: 1;
+        }
+        .relative {
+            position: relative;
+        }
+
+        /* ============================================================
+                   适配
+                   ============================================================ */
+        @media (max-width: 420px) {
+            .card {
+                padding: 18px 14px 22px;
+                border-radius: 22px;
+            }
+            .card-title {
+                font-size: 1rem;
+            }
+            .final-letter {
+                font-size: 0.78rem;
+                line-height: 2;
+            }
+            .shard-item {
+                width: 36px;
+                height: 36px;
+            }
+            .data-item .number {
+                font-size: 1rem;
+            }
+            .btn-gift {
+                font-size: 0.8rem;
+                padding: 12px 24px;
+            }
+            .gift-box {
+                font-size: 3rem;
+            }
+            .gift-message {
+                font-size: 0.85rem;
+            }
+        }
+        @media (max-width: 360px) {
+            .card {
+                padding: 14px 10px 18px;
+                border-radius: 18px;
+            }
+            .card-title {
+                font-size: 0.9rem;
+            }
+            .btn-primary {
+                padding: 10px 16px;
+                font-size: 0.7rem;
+            }
+            .data-panel {
+                gap: 4px;
+            }
+            .data-item {
+                padding: 8px 4px;
+            }
+            .data-item .number {
+                font-size: 0.9rem;
+            }
+            .btn-gift {
+                font-size: 0.7rem;
+                padding: 10px 18px;
+            }
+            .gift-box {
+                font-size: 2.5rem;
+            }
+            .gift-message {
+                font-size: 0.78rem;
+            }
+        }
+
+        /* ============================================================
+                   滚动条
+                   ============================================================ */
+        .scroll-wrap::-webkit-scrollbar {
+            width: 2px;
+        }
+        .scroll-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scroll-wrap::-webkit-scrollbar-thumb {
+            background: rgba(232, 201, 160, 0.05);
+            border-radius: 10px;
+        }
+
+        .lock-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            opacity: 0.04;
+            letter-spacing: 0.3em;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 粒子画布 ===== -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ===== 光晕 ===== -->
+    <div class="glow-ring"></div>
+
+    <!-- ===== 转场遮罩 ===== -->
+    <div id="transition-overlay" class="transition-overlay"></div>
+
+    <!-- ===== 音乐按钮 ===== -->
+    <button id="music-toggle" class="music-toggle" aria-label="切换背景音乐">♫</button>
+
+    <!-- ===== 特效容器 ===== -->
+    <div id="effect-container" class="effect-container"></div>
+
+    <!-- ===== 底部锁屏提示 ===== -->
+    <div class="lock-hint">— 深 空 档 案 馆 —</div>
+
+    <!-- ============================================================ -->
+    <!-- 序章：档案馆登入 -->
+    <!-- ============================================================ -->
+    <div id="page-prologue" class="page active">
+        <div class="scroll-wrap">
+            <div class="card" style="background:rgba(10,10,18,0.5); backdrop-filter:blur(30px);">
+                <div class="archive-icon">✦</div>
+                <div class="archive-title">生 日 档 案</div>
+                <div class="archive-sub">— 关于 fufu 的生日解谜 —</div>
+                <div style="font-size:0.7rem; color:var(--text-secondary); opacity:0.15; line-height:2; letter-spacing:0.1em; margin:8px 0 20px;">
+                    关于我们，关于夏日
+                </div>
+                <div class="hold-progress" id="hold-progress">◈</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); opacity:0.2; letter-spacing:0.15em; margin-bottom:4px;">
+                    长按 2 秒 复苏回忆
+                </div>
+                <div class="hold-hint" id="hold-hint">— 抵 达 记 忆 深 处 —</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 第一关：图片像素考古（含返回最终关按钮，默认隐藏） -->
+    <!-- ============================================================ -->
+    <div id="page-1" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <div class="card-title">第 一 关 · 图 片 考 古</div>
+                <div class="card-sub">— 旅途实景藏有专属密印 —</div>
+                <div class="card-desc">双击放大探查细节，寻找隐藏在画面中的四位数字密码</div>
+
+                <div class="photo-archaeology" id="photo-archaeology">
+                    <img id="archaeology-img" src="img/qq_pic_merged_1786815169084.jpg" alt="旅行回忆 · 替换为真实图片" />
+                    <div class="hidden-digit" style="bottom:18%; right:12%;">0</div>
+                    <div class="hidden-digit" style="top:22%; left:8%;">1</div>
+                    <div class="hidden-digit" style="bottom:35%; left:25%;">1</div>
+                    <div class="hidden-digit" style="top:45%; right:20%;">7</div>
+                    <div class="zoom-hint">⇱ 双击放大</div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="input-archaeology" maxlength="4" placeholder="四位数字" inputmode="numeric" />
+                    <button id="btn-archaeology" class="btn-primary">验 证 密 码</button>
+                </div>
+
+                <div class="hint-system">
+                    <button class="hint-btn" data-target="hint-archaeology-1">— 弱提示 · 轻触 —</button>
+                    <div class="hint-content" id="hint-archaeology-1">图片里藏着四个数字，它们分布在画面的四个角落附近</div>
+                    <button class="hint-btn" data-target="hint-archaeology-2">— 中提示 · 轻触 —</button>
+                    <div class="hint-content" id="hint-archaeology-2">数字颜色与背景接近，仔细看边角区域，特别是右下和左上</div>
+                    <button class="hint-btn" data-target="hint-archaeology-3">— 强提示 · 轻触 —</button>
+                    <div class="hint-content ultimate" id="hint-archaeology-3">数字依次是：0 1 1 7（按顺时针方向阅读）</div>
+                </div>
+
+                <div id="feedback-archaeology" class="feedback">— 探查图片，提取密码 —</div>
+
+                <button class="btn-secondary return-final-btn" data-return-final>← 返回最终关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 第二关：QQ空间生辰数据（含返回最终关按钮，默认隐藏） -->
+    <!-- ============================================================ -->
+    <div id="page-2" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <div class="card-title">第 二 关 · 空 间 考 古</div>
+                <div class="card-sub">— 去年的今天 你留下了多少痕迹 —</div>
+                <div class="card-desc">场外任务：查询 fufu 的 QQ 空间，找到关于生日的有记录以来的动态条数</div>
+
+                <div class="field-guide">
+                    <div class="step">❶ 打开手机 QQ → 进入 fufu 的空间</div>
+                    <div class="step">❷ 翻到第一次发空间那天</div>
+                    <div class="step">❸ 统计当年 fufu 发布过的关于生日的动态（一年算一次）</div>
+                    <div class="step" style="opacity:0.2; margin-top:6px;">— 答案是一个个位数字 —</div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="input-qq" maxlength="2" placeholder="个位数字" inputmode="numeric" />
+                    <button id="btn-qq" class="btn-primary">验 证 数 字</button>
+                </div>
+
+                <div class="hint-system">
+                    <button class="hint-btn" data-target="hint-qq-1">— 弱提示 · 轻触 —</button>
+                    <div class="hint-content" id="hint-qq-1">fufu 在生日当天发了很多动态，记得数清楚哦</div>
+                    <button class="hint-btn" data-target="hint-qq-2">— 中提示 · 轻触 —</button>
+                    <div class="hint-content" id="hint-qq-2">包含所有类型：说说、照片、转发、音乐分享都算</div>
+                    <button class="hint-btn" data-target="hint-qq-3">— 终极提示 · 轻触 —</button>
+                    <div class="hint-content ultimate" id="hint-qq-3">答案是 8（这些年，fufu 发了 8 条关于生日动态）</div>
+                </div>
+
+                <div id="feedback-qq" class="feedback">— 场外查阅后输入答案 —</div>
+
+                <button class="btn-secondary return-final-btn" data-return-final>← 返回最终关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 第三关：网易云歌单藏头（含返回最终关按钮，默认隐藏） -->
+    <!-- ============================================================ -->
+    <div id="page-3" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <div class="card-title">第 三 关</div>
+                <div class="card-sub">— sis懂我谜底吗 —</div>
+                <div class="card-desc">网 罗 朝 暮 记 忆</div>
+                <div class="card-desc">易 寻 旧 日 旋 律</div>
+                <div class="card-desc">云 藏 未 言 心 意</div>
+                <div class="card-desc">音 待 故 人 听 启</div>
+                <div class="card-desc">乐 伴 此 生 寻 觅</div>
+
+                <div class="field-guide">
+                    <div class="step" style="opacity:0.2; margin-top:6px;">— 答案是一个 四 字词语 —</div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="input-music" maxlength="4" placeholder="四位汉字" />
+                    <button id="btn-music" class="btn-primary">验 证 密 码</button>
+                </div>
+
+                <div class="hint-system"></div>
+
+                <div id="feedback-music" class="feedback">— 去寻找串联的密语 —</div>
+
+                <button class="btn-secondary return-final-btn" data-return-final>← 返回最终关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 第四关：多维数据合并（含返回最终关按钮，默认隐藏） -->
+    <!-- ============================================================ -->
+    <div id="page-4" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <div class="card-title">第 四 关 · 数 据 合 并</div>
+                <div class="card-sub">— 三项真实数据 推导专属密钥 —</div>
+                <div class="card-desc">将以下三项数据合并运算，得出最终通关密钥（5位数字）</div>
+
+                <div class="data-panel">
+                    <div class="data-item">
+                        <div class="number" id="data-distance"></div>
+                        <div class="label">此刻的距离 (km)</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="number" id="data-days"></div>
+                        <div class="label">我们的日期</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="number" id="data-trips"></div>
+                        <div class="label">奔赴的次数</div>
+                    </div>
+                </div>
+
+                <div class="data-operator">— 距离 X 天数 ÷ 次数 → 取整 —</div>
+
+                <div class="input-group">
+                    <input type="text" id="input-data" maxlength="5" placeholder="五位数字" inputmode="numeric" />
+                    <button id="btn-data" class="btn-primary">验 证 密 码</button>
+                </div>
+
+                <div class="hint-system">
+                    <button class="hint-btn" data-target="hint-data-1">— 弱提示 · 轻触 —</button>
+                </div>
+                <div id="feedback-data" class="feedback">— 合并数据 推导密钥 —</div>
+
+                <button class="btn-secondary return-final-btn" data-return-final>← 返回最终关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 🎁 奖励关：视频播放（含返回最终关按钮，默认隐藏） -->
+    <!-- ============================================================ -->
+    <div id="page-bonus" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <div class="card-title">🎉 奖 励 关 ！</div>
+                <div class="card-sub">— 一份专属的影像记忆 —</div>
+                <div class="card-desc">点击播放，重温我们走过的路</div>
+
+                <div class="video-wrapper">
+                    <video id="bonus-video" controls preload="metadata" playsinline>
+                        <source src="video/bonus.mp4" type="video/mp4" />
+                        您的浏览器不支持视频播放，请使用现代浏览器。
+                    </video>
+                </div>
+
+                <div style="text-align:center; font-size:0.7rem; color:var(--text-secondary); opacity:0.3; letter-spacing:0.05em; margin-bottom:6px;">
+                    — 看完后点击下方继续 —
+                </div>
+
+                <button id="btn-bonus-continue" class="btn-primary">继 续 前 行 →</button>
+                <div id="feedback-bonus" class="feedback" style="opacity:0.15;">— 看过回忆，走向未来 —</div>
+
+                <button class="btn-secondary return-final-btn" data-return-final>← 返回最终关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 最终关：碎片合成 + 结局 + 浮动背景 + 点击显示文字 -->
+    <!-- ============================================================ -->
+    <div id="page-final" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <!-- 浮动背景层 -->
+                <div class="floating-layer" id="floatingLayer"></div>
+
+                <!-- 标题和碎片（位于上层） -->
+                <div style="position:relative; z-index:2;">
+                    <div class="card-title">✦ 生 日 快 乐 · fufu ✦</div>
+                    <div class="card-sub">— 致我最好的宝宝 —</div>
+
+                    <div class="shard-container" id="shard-container">
+                        <div class="shard-item" data-shard="0"><span class="icon">🌅</span></div>
+                        <div class="shard-item" data-shard="1"><span class="icon">⛩️</span></div>
+                        <div class="shard-item" data-shard="2"><span class="icon">🌸</span></div>
+                        <div class="shard-item" data-shard="3"><span class="icon">🌊</span></div>
+                        <div class="shard-item" data-shard="4"><span class="icon">✨</span></div>
+                    </div>
+                    <div class="shard-label">点击碎片跳转对应关卡 · 重温旅途</div>
+
+                    <!-- 逐行文字 -->
+                    <div class="final-letter" id="finalLetter">
+                        <span class="line">我的fufu，生日快乐。</span>
+                        <span class="line">从那个冬天开始，我们的故事写满了整个旅途。</span>
+                        <span class="line">成都的烟火、上海的晨光、东京的夜，</span>
+                        <span class="line">都不及你的眸中闪亮。</span>
+                        <span class="line">我翻遍了照片，数过每一段距离，</span>
+                        <span class="line">才明白——你是我所有奔赴的终点。</span>
+                        <span class="line">虽然没有昂贵的礼物，只有这些用时间堆砌的细节，</span>
+                        <span class="line">但是我也尽力给你带来惊喜感和新鲜感。</span>
+                        <span class="line">未来的每一个春夏秋冬，我都想和你一起度过。</span>
+                        <span class="line">我爱你，不止今天，而是每一天。</span>
+                        <span class="line">—— 永远爱你的清舟子</span>
+                    </div>
+
+                    <div style="text-align:center; margin-top:8px; font-size:0.6rem; color:var(--text-secondary); opacity:0.1; letter-spacing:0.2em;">— 点击画面 爱意浮现 —</div>
+
+                    <!-- 🎁 礼物按钮（文字全部显示后浮现） -->
+                    <button id="btn-gift" class="btn-gift">
+                        <span class="gift-icon">🎁</span> 打开礼物
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 🎁 礼物页面 -->
+    <!-- ============================================================ -->
+    <div id="page-gift" class="page">
+        <div class="scroll-wrap">
+            <div class="card">
+                <div class="card-title">🎁 给 你 的 小 礼 物</div>
+                <div class="card-sub">— 一份专属的心意 —</div>
+
+                <div class="gift-box">🎁</div>
+
+                <div class="gift-message">
+                    <p>亲爱的 fufu，</p>
+                    <p>这份礼物或许并不昂贵，</p>
+                    <p>但它承载着我的真心与思考。</p>
+                    <p>《杀戮尖塔2》STEAM礼包CDK</p>
+                    <p>111-222-333-444-555</p>
+                    <p style="margin-top:8px;">—— <span class="highlight">你就是我最好的礼物</span> ——</p>
+                </div>
+
+                <div style="margin-top:12px; text-align:center; font-size:0.6rem; color:var(--text-secondary); opacity:0.15; letter-spacing:0.1em;">
+                    
+                </div>
+
+                <!-- 返回最终页 -->
+                <button class="btn-secondary" data-return-final style="margin-top:14px;">← 返回最终关</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JavaScript -->
+    <!-- ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // 1. 配置
+            // ============================================================
+            const CONFIG = {
+                archaeologyCode: '0117',
+                qqCode: '8',
+                musicCode: '刀剑神域',
+                dataCode: '88914',
+            };
+
+            // 多语言祝福（用于浮动背景）
+            const GREETINGS = [
+                { lang: '中文', text: '生日快乐 fufu' },
+                { lang: 'English', text: 'Happy Birthday fufu' },
+                { lang: '日本語', text: 'お誕生日おめでとう fufu' },
+                { lang: '한국어', text: '생일 축하해 fufu' },
+                { lang: 'Français', text: 'Joyeux anniversaire fufu' },
+                { lang: 'Español', text: 'Feliz cumpleaños fufu' },
+                { lang: 'Deutsch', text: 'Alles Gute zum Geburtstag fufu' },
+                { lang: 'Italiano', text: 'Buon compleanno fufu' },
+                { lang: 'Русский', text: 'С днем рождения fufu' },
+                { lang: 'العربية', text: 'عيد ميلاد سعيد fufu' },
+                { lang: 'हिन्दी', text: 'जन्मदिन मुबारक हो fufu' },
+                { lang: 'Português', text: 'Feliz aniversário fufu' },
+            ];
+
+            // ============================================================
+            // 2. DOM 引用
+            // ============================================================
+            const pages = {
+                prologue: document.getElementById('page-prologue'),
+                p1: document.getElementById('page-1'),
+                p2: document.getElementById('page-2'),
+                p3: document.getElementById('page-3'),
+                p4: document.getElementById('page-4'),
+                bonus: document.getElementById('page-bonus'),
+                final: document.getElementById('page-final'),
+                gift: document.getElementById('page-gift'),
+            };
+            const overlay = document.getElementById('transition-overlay');
+            const effectContainer = document.getElementById('effect-container');
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            const floatingLayer = document.getElementById('floatingLayer');
+            const finalLetter = document.getElementById('finalLetter');
+            const lines = finalLetter ? finalLetter.querySelectorAll('.line') : [];
+            const giftBtn = document.getElementById('btn-gift');
+
+            // ============================================================
+            // 3. 页面切换（增加 fromFinal 参数）
+            // ============================================================
+            let currentPage = 'prologue';
+            let isTransitioning = false;
+            let floatTimer = null;
+
+            /**
+             * 切换页面
+             * @param {string} target - 目标页面键名
+             * @param {boolean} skipTransition - 是否跳过转场动画
+             * @param {boolean} fromFinal - 是否从最终关跳转（用于控制返回按钮显示）
+             */
+            function switchPage(target, skipTransition, fromFinal) {
+                if (isTransitioning || target === currentPage) return;
+                isTransitioning = true;
+
+                const from = pages[currentPage];
+                const to = pages[target];
+                if (!to) { isTransitioning = false; return; }
+
+                // 如果离开最终页面，停止浮动
+                if (currentPage === 'final') {
+                    stopFloating();
+                }
+                // 如果离开礼物页面，无需特殊处理
+
+                // 处理返回最终关按钮的显示
+                const historyPages = ['p1', 'p2', 'p3', 'p4', 'bonus'];
+                if (historyPages.includes(target)) {
+                    const returnBtn = to.querySelector('.return-final-btn');
+                    if (returnBtn) {
+                        if (fromFinal === true) {
+                            returnBtn.classList.add('show');
+                        } else {
+                            returnBtn.classList.remove('show');
+                        }
+                    }
+                }
+
+                if (skipTransition) {
+                    if (from) { from.classList.remove('active');
+                        from.classList.add('exit'); }
+                    to.classList.remove('exit');
+                    to.classList.add('active');
+                    currentPage = target;
+                    isTransitioning = false;
+                    if (target === 'final') {
+                        triggerFinalEffects();
+                        startFloating();
+                        // 检查是否所有文字已显示，如果是则显示礼物按钮
+                        if (currentLineIndex === totalLines) {
+                            showGiftButton();
+                        }
+                    }
+                    if (target === 'gift') {
+                        triggerSparkles(20);
+                    }
+                    if (target === 'p4') animateDataNumbers();
+                    if (target === 'bonus') {
+                        const video = document.getElementById('bonus-video');
+                        if (video) { video.muted = true;
+                            video.play().catch(() => {}); }
+                    }
+                    return;
+                }
+
+                if (from) {
+                    from.classList.remove('active');
+                    from.classList.add('exit');
+                }
+
+                overlay.classList.add('active');
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                    if (from) { from.classList.remove('exit'); }
+                    to.classList.remove('exit');
+                    to.classList.add('active');
+                    currentPage = target;
+                    isTransitioning = false;
+                    if (target === 'final') {
+                        triggerFinalEffects();
+                        startFloating();
+                        if (currentLineIndex === totalLines) {
+                            showGiftButton();
+                        }
+                    }
+                    if (target === 'gift') {
+                        triggerSparkles(20);
+                    }
+                    if (target === 'p4') animateDataNumbers();
+                    if (target === 'bonus') {
+                        const video = document.getElementById('bonus-video');
+                        if (video) { video.muted = true;
+                            video.play().catch(() => {}); }
+                    }
+                    if (target === 'p1') {
+                        setTimeout(() => triggerSparkles(10), 300);
+                    }
+                    console.log(`✅ 切换到页面: ${target}，来源最终关: ${fromFinal}`);
+                }, 500);
+            }
+
+            // ============================================================
+            // 4. 粒子系统（保持不变）
+            // ============================================================
+            let particles = [];
+            let animId = null;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() { this.reset(); }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 1.6 + 0.2;
+                    this.speedX = (Math.random() - 0.5) * 0.12;
+                    this.speedY = (Math.random() - 0.5) * 0.12 - 0.03;
+                    this.opacity = Math.random() * 0.5 + 0.15;
+                    this.pulse = Math.random() * Math.PI * 2;
+                    this.pulseSpeed = 0.008 + Math.random() * 0.015;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.pulse += this.pulseSpeed;
+                    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                    if (this.y < 0 || this.y > canvas.height) { this.reset();
+                        this.y = 0; }
+                }
+                draw() {
+                    const alpha = this.opacity * (0.7 + 0.3 * Math.sin(this.pulse));
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(232, 201, 160, ${alpha})`;
+                    ctx.fill();
+                    if (this.size > 1.0) {
+                        ctx.shadowColor = 'rgba(232, 201, 160, 0.02)';
+                        ctx.shadowBlur = 8;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < 70; i++) particles.push(new Particle());
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update();
+                    p.draw(); });
+                animId = requestAnimationFrame(animateParticles);
+            }
+            initParticles();
+            animateParticles();
+
+            // ============================================================
+            // 5. 特效系统（保持不变）
+            // ============================================================
+            function triggerSparkles(count) {
+                const container = effectContainer;
+                const colors = ['#e8c9a0', '#f5d0c5', '#d4a0a0', '#f0e0c0', '#e0d0b0'];
+                const n = count || 25;
+                for (let i = 0; i < n; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'sparkle';
+                    const size = 3 + Math.random() * 8;
+                    const x = 5 + Math.random() * 90;
+                    const y = -5 + Math.random() * 15;
+                    const delay = Math.random() * 0.8;
+                    const dur = 2 + Math.random() * 2.5;
+                    el.style.cssText = `
+                        left: ${x}%;
+                        top: ${y}%;
+                        width: ${size}px;
+                        height: ${size}px;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        animation-duration: ${dur}s;
+                        animation-delay: ${delay}s;
+                        box-shadow: 0 0 ${size * 2}px ${colors[0]}22;
+                    `;
+                    container.appendChild(el);
+                    setTimeout(() => el.remove(), (dur + delay) * 1000 + 200);
+                }
+            }
+
+            function triggerPetals(count) {
+                const container = effectContainer;
+                const n = count || 15;
+                for (let i = 0; i < n; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'petal';
+                    const size = 10 + Math.random() * 14;
+                    const x = 5 + Math.random() * 90;
+                    const delay = Math.random() * 3;
+                    const dur = 5 + Math.random() * 4;
+                    const rotate = Math.random() * 60 - 30;
+                    const colors = ['#f5d0c5', '#d4a0a0', '#f0d0c0', '#e8c0b0'];
+                    el.style.cssText = `
+                        left: ${x}%;
+                        top: -5%;
+                        width: ${size}px;
+                        height: ${size * 0.7}px;
+                        animation-duration: ${dur}s;
+                        animation-delay: ${delay}s;
+                        transform: rotate(${rotate}deg);
+                        background: radial-gradient(ellipse at 30% 30%, ${colors[Math.floor(Math.random() * colors.length)]}, #d4a0a0);
+                        border-radius: 50% 0 50% 50%;
+                    `;
+                    container.appendChild(el);
+                    setTimeout(() => el.remove(), (dur + delay) * 1000 + 500);
+                }
+            }
+
+            function triggerSoftBurst() {
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const el = document.createElement('div');
+                        el.className = 'sparkle';
+                        const size = 2 + Math.random() * 5;
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = 30 + Math.random() * 100;
+                        const cx = 50 + Math.cos(angle) * dist;
+                        const cy = 50 + Math.sin(angle) * dist * 0.5;
+                        el.style.cssText = `
+                            left: ${cx}%;
+                            top: ${cy}%;
+                            width: ${size}px;
+                            height: ${size}px;
+                            background: #e8c9a0;
+                            animation-duration: ${1.5 + Math.random() * 1.5}s;
+                            animation-delay: ${Math.random() * 0.3}s;
+                            box-shadow: 0 0 ${size * 3}px rgba(232,201,160,0.12);
+                            border-radius: 50%;
+                        `;
+                        effectContainer.appendChild(el);
+                        setTimeout(() => el.remove(), 3500);
+                    }, i * 25);
+                }
+            }
+
+            function triggerFinalCelebration() {
+                for (let wave = 0; wave < 8; wave++) {
+                    setTimeout(() => {
+                        triggerSparkles(40 + Math.random() * 30);
+                        triggerPetals(18 + Math.random() * 12);
+                    }, wave * 600);
+                }
+                let count = 0;
+                const interval = setInterval(() => {
+                    if (count > 12) { clearInterval(interval); return; }
+                    triggerSparkles(20);
+                    triggerPetals(10);
+                    count++;
+                }, 1400);
+            }
+
+            // ============================================================
+            // 6. 序章：长按解锁（保持不变）
+            // ============================================================
+            let holdTimer = null;
+            let holdStart = 0;
+            const holdDuration = 1800;
+            const holdProgress = document.getElementById('hold-progress');
+            const holdHint = document.getElementById('hold-hint');
+
+            function startHold() {
+                holdStart = Date.now();
+                holdHint.classList.add('active');
+                holdProgress.classList.add('filling');
+                holdTimer = setInterval(() => {
+                    const elapsed = Date.now() - holdStart;
+                    const progress = Math.min(elapsed / holdDuration, 1);
+                    holdProgress.textContent = Math.round(progress * 100) + '%';
+                    if (progress >= 1) {
+                        clearInterval(holdTimer);
+                        holdTimer = null;
+                        holdProgress.textContent = '✓';
+                        holdProgress.style.borderColor = 'rgba(232,201,160,0.3)';
+                        holdProgress.style.opacity = '0.8';
+                        setTimeout(() => {
+                            switchPage('p1');
+                            triggerSoftBurst();
+                            setTimeout(() => {
+                                holdProgress.textContent = '◈';
+                                holdProgress.classList.remove('filling');
+                                holdProgress.style.borderColor = '';
+                                holdProgress.style.opacity = '';
+                                holdHint.classList.remove('active');
+                            }, 500);
+                        }, 400);
+                    }
+                }, 50);
+            }
+
+            function endHold() {
+                if (holdTimer) {
+                    clearInterval(holdTimer);
+                    holdTimer = null;
+                    holdProgress.textContent = '◈';
+                    holdProgress.classList.remove('filling');
+                    holdHint.classList.remove('active');
+                }
+            }
+
+            const prologueEl = document.getElementById('page-prologue');
+            prologueEl.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                startHold();
+            }, { passive: false });
+            prologueEl.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                endHold();
+            }, { passive: false });
+            prologueEl.addEventListener('touchcancel', function(e) {
+                endHold();
+            }, { passive: false });
+
+            prologueEl.addEventListener('mousedown', function(e) { startHold(); });
+            prologueEl.addEventListener('mouseup', function(e) { endHold(); });
+            prologueEl.addEventListener('mouseleave', function(e) { endHold(); });
+
+            // ============================================================
+            // 7-11. 各关卡（保持不变）
+            // ============================================================
+            const archaeologyImg = document.getElementById('archaeology-img');
+            let isZoomed = false;
+
+            archaeologyImg.addEventListener('dblclick', function(e) {
+                e.preventDefault();
+                isZoomed = !isZoomed;
+                this.classList.toggle('zoomed');
+                this.classList.toggle('focused');
+                if (isZoomed) { triggerSparkles(6); }
+            });
+
+            let lastTap = 0;
+            archaeologyImg.addEventListener('touchend', function(e) {
+                const now = Date.now();
+                if (now - lastTap < 400) {
+                    e.preventDefault();
+                    isZoomed = !isZoomed;
+                    this.classList.toggle('zoomed');
+                    this.classList.toggle('focused');
+                    if (isZoomed) triggerSparkles(6);
+                }
+                lastTap = now;
+            }, { passive: false });
+
+            archaeologyImg.src = 'img/qq_pic_merged_1786815561327.jpg';
+
+            const inputArch = document.getElementById('input-archaeology');
+            const btnArch = document.getElementById('btn-archaeology');
+            const fbArch = document.getElementById('feedback-archaeology');
+
+            function checkArchaeology() {
+                const val = inputArch.value.trim();
+                if (val === CONFIG.archaeologyCode) {
+                    fbArch.className = 'feedback success';
+                    fbArch.textContent = '✦ 密码正确！你发现了隐藏的数字...';
+                    triggerSoftBurst();
+                    inputArch.disabled = true;
+                    btnArch.disabled = true;
+                    setTimeout(() => switchPage('p2'), 900);
+                } else {
+                    fbArch.className = 'feedback error';
+                    fbArch.textContent = '再仔细看看图片的边角... 数字藏在光影里';
+                    setTimeout(() => {
+                        fbArch.className = 'feedback';
+                        fbArch.textContent = '— 探查图片，提取密码 —';
+                    }, 1800);
+                }
+            }
+            btnArch.addEventListener('click', checkArchaeology);
+            inputArch.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') checkArchaeology();
+            });
+            inputArch.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+            });
+
+            const inputQQ = document.getElementById('input-qq');
+            const btnQQ = document.getElementById('btn-qq');
+            const fbQQ = document.getElementById('feedback-qq');
+
+            function checkQQ() {
+                const val = inputQQ.value.trim();
+                if (val === CONFIG.qqCode) {
+                    fbQQ.className = 'feedback success';
+                    fbQQ.textContent = '✦ 8条生日动态！你完整地翻过了这些年的空间，那些年陪你过生日的朋友，现在还在联系吗？';
+                    triggerSoftBurst();
+                    inputQQ.disabled = true;
+                    btnQQ.disabled = true;
+                    setTimeout(() => switchPage('p3'), 900);
+                } else {
+                    fbQQ.className = 'feedback error';
+                    fbQQ.textContent = '再数一次？这些年 fufu 分享了很多心情...';
+                    setTimeout(() => {
+                        fbQQ.className = 'feedback';
+                        fbQQ.textContent = '— 场外查阅后输入答案 —';
+                    }, 3000);
+                }
+            }
+            btnQQ.addEventListener('click', checkQQ);
+            inputQQ.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') checkQQ();
+            });
+            inputQQ.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+            });
+
+            const inputMusic = document.getElementById('input-music');
+            const btnMusic = document.getElementById('btn-music');
+            const fbMusic = document.getElementById('feedback-music');
+            let musicChecked = false;
+
+            function checkMusic() {
+                if (musicChecked) return;
+                const val = inputMusic.value.trim();
+                if (val === CONFIG.musicCode) {
+                    musicChecked = true;
+                    fbMusic.className = 'feedback success';
+                    fbMusic.textContent = '✦ 「刀剑神域」—— 这是你的最爱！';
+                    triggerSoftBurst();
+                    inputMusic.disabled = true;
+                    btnMusic.disabled = true;
+                    console.log('第三关验证通过，跳转到第四关');
+                    setTimeout(() => { switchPage('p4'); }, 900);
+                } else {
+                    fbMusic.className = 'feedback error';
+                    fbMusic.textContent = '再看看那些，首字连起来...';
+                    setTimeout(() => {
+                        fbMusic.className = 'feedback';
+                        fbMusic.textContent = '— 去寻找串联的密语 —';
+                    }, 1800);
+                }
+            }
+            btnMusic.addEventListener('click', checkMusic);
+            inputMusic.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') checkMusic();
+            });
+
+            const inputData = document.getElementById('input-data');
+            const btnData = document.getElementById('btn-data');
+            const fbData = document.getElementById('feedback-data');
+            const dataNumbers = document.querySelectorAll('.data-item .number');
+
+            function animateDataNumbers() {
+                dataNumbers.forEach(el => {
+                    el.classList.remove('animate');
+                    void el.offsetWidth;
+                    el.classList.add('animate');
+                });
+            }
+
+            function checkData() {
+                const val = inputData.value.trim();
+                if (val === CONFIG.dataCode) {
+                    fbData.className = 'feedback success';
+                    fbData.textContent = '✦ 数据合并成功！你推导出了专属密钥...';
+                    triggerSoftBurst();
+                    inputData.disabled = true;
+                    btnData.disabled = true;
+                    console.log('第四关验证通过，跳转到奖励关');
+                    setTimeout(() => switchPage('bonus'), 900);
+                } else {
+                    fbData.className = 'feedback error';
+                    fbData.textContent = '再算一遍？距离 X 天数 ÷ 次数，五位数字';
+                    setTimeout(() => {
+                        fbData.className = 'feedback';
+                        fbData.textContent = '— 合并数据 推导密钥 —';
+                    }, 1800);
+                }
+            }
+            btnData.addEventListener('click', checkData);
+            inputData.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') checkData();
+            });
+            inputData.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 5);
+            });
+
+            const btnBonusContinue = document.getElementById('btn-bonus-continue');
+            const fbBonus = document.getElementById('feedback-bonus');
+
+            btnBonusContinue.addEventListener('click', function() {
+                const video = document.getElementById('bonus-video');
+                if (video) video.pause();
+                fbBonus.className = 'feedback success';
+                fbBonus.textContent = '✦ 回忆已珍藏，走向最终章 ✦';
+                triggerSoftBurst();
+                setTimeout(() => { switchPage('final'); }, 500);
+            });
+
+            // ============================================================
+            // 12. 最终关：碎片 + 浮动 + 点击显示文字 + 礼物按钮
+            // ============================================================
+            let finalTriggered = false;
+            let currentLineIndex = 0;
+            const totalLines = lines.length;
+            let giftButtonShown = false;
+
+            // 显示礼物按钮
+            function showGiftButton() {
+                if (giftBtn && !giftButtonShown) {
+                    giftBtn.classList.add('show');
+                    giftButtonShown = true;
+                    // 触发小庆祝
+                    setTimeout(() => triggerSparkles(15), 300);
+                }
+            }
+
+            // 隐藏礼物按钮
+            function hideGiftButton() {
+                if (giftBtn) {
+                    giftBtn.classList.remove('show');
+                    giftButtonShown = false;
+                }
+            }
+
+            // 重置文字状态
+            function resetLines() {
+                currentLineIndex = 0;
+                lines.forEach(line => {
+                    line.classList.remove('visible');
+                });
+                hideGiftButton();
+            }
+
+            // 显示下一行
+            function showNextLine() {
+                if (currentLineIndex < totalLines) {
+                    lines[currentLineIndex].classList.add('visible');
+                    currentLineIndex++;
+                    // 如果全部显示完，显示礼物按钮
+                    if (currentLineIndex === totalLines) {
+                        showGiftButton();
+                        triggerSparkles(20);
+                    }
+                }
+            }
+
+            // ---- 浮动背景 ----
+            function startFloating() {
+                if (floatTimer) return;
+                floatTimer = setInterval(() => {
+                    if (!pages.final.classList.contains('active')) return;
+                    const layer = floatingLayer;
+                    if (!layer) return;
+                    const greeting = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+                    const el = document.createElement('span');
+                    el.className = 'float-item';
+                    el.textContent = greeting.text;
+                    const left = 5 + Math.random() * 85;
+                    const top = 5 + Math.random() * 85;
+                    const size = 0.8 + Math.random() * 1.0;
+                    const opacity = 0.15 + Math.random() * 0.35;
+                    el.style.left = left + '%';
+                    el.style.top = top + '%';
+                    el.style.fontSize = size + 'rem';
+                    el.style.setProperty('--target-opacity', opacity);
+                    el.style.opacity = 0;
+                    el.style.transform = `rotate(${Math.random() * 30 - 15}deg)`;
+                    layer.appendChild(el);
+                    setTimeout(() => {
+                        if (el.parentNode) el.remove();
+                    }, 4500);
+                }, 3000);
+            }
+
+            function stopFloating() {
+                if (floatTimer) {
+                    clearInterval(floatTimer);
+                    floatTimer = null;
+                }
+                if (floatingLayer) {
+                    floatingLayer.innerHTML = '';
+                }
+            }
+
+            // ---- 最终页面点击触发文字显示 ----
+            pages.final.addEventListener('click', function(e) {
+                if (e.target.closest('.shard-item')) return;
+                if (e.target.closest('#btn-gift')) return;
+                showNextLine();
+            });
+
+            // ---- 礼物按钮点击 ----
+            giftBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                // 触发庆祝特效
+                triggerSparkles(30);
+                triggerPetals(15);
+                setTimeout(() => {
+                    switchPage('gift');
+                }, 400);
+            });
+
+            // ---- 碎片跳转 ----
+            const targetMap = ['p1', 'p2', 'p3', 'p4', 'bonus'];
+            document.querySelectorAll('.shard-item').forEach((item) => {
+                item.addEventListener('click', function(e) {
+                    if (!pages.final.classList.contains('active')) return;
+                    const shardId = parseInt(this.dataset.shard);
+                    if (shardId >= 0 && shardId < targetMap.length) {
+                        switchPage(targetMap[shardId], false, true);
+                    }
+                });
+            });
+
+            // ---- 返回最终关按钮（适用于所有页面） ----
+            document.querySelectorAll('[data-return-final]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const video = document.getElementById('bonus-video');
+                    if (video) video.pause();
+                    switchPage('final');
+                });
+            });
+
+            // ---- 最终特效触发 ----
+            function triggerFinalEffects() {
+                if (finalTriggered) return;
+                finalTriggered = true;
+
+                const shards = document.querySelectorAll('.shard-item');
+                shards.forEach((shard, i) => {
+                    setTimeout(() => {
+                        shard.classList.add('active');
+                        triggerSparkles(12);
+                    }, i * 500 + 300);
+                });
+
+                setTimeout(() => {
+                    triggerFinalCelebration();
+                    let count = 0;
+                    const interval = setInterval(() => {
+                        if (count > 20) { clearInterval(interval); return; }
+                        triggerSparkles(25 + Math.random() * 20);
+                        triggerPetals(12 + Math.random() * 8);
+                        count++;
+                    }, 1500);
+                }, 1500);
+
+                setTimeout(() => { toggleMusic(true); }, 800);
+            }
+
+            // ============================================================
+            // 13. 音乐控制
+            // ============================================================
+            let audioCtx = null;
+            let isPlaying = false;
+            const musicBtn = document.getElementById('music-toggle');
+
+            function createAmbientMusic() {
+                try {
+                    const ctx = new(window.AudioContext || window.webkitAudioContext)();
+                    audioCtx = ctx;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+                    osc.type = 'sine';
+                    osc.frequency.value = 220;
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 400;
+                    filter.Q.value = 0.5;
+                    gain.gain.value = 0.035;
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    const osc2 = ctx.createOscillator();
+                    osc2.type = 'sine';
+                    osc2.frequency.value = 330;
+                    const g2 = ctx.createGain();
+                    g2.gain.value = 0.025;
+                    osc2.connect(filter);
+                    osc2.connect(g2);
+                    g2.connect(ctx.destination);
+                    osc.start(0);
+                    osc2.start(0);
+                    return ctx;
+                } catch (e) { return null; }
+            }
+
+            function toggleMusic(forcePlay) {
+                if (forcePlay === undefined) {
+                    if (isPlaying) {
+                        if (audioCtx) audioCtx.suspend();
+                        isPlaying = false;
+                        musicBtn.classList.remove('playing');
+                        musicBtn.textContent = '♫';
+                        return;
+                    } else {
+                        if (!audioCtx) audioCtx = createAmbientMusic();
+                        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                        isPlaying = true;
+                        musicBtn.classList.add('playing');
+                        musicBtn.textContent = '♪';
+                        return;
+                    }
+                }
+                if (forcePlay) {
+                    if (!audioCtx) audioCtx = createAmbientMusic();
+                    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                    isPlaying = true;
+                    musicBtn.classList.add('playing');
+                    musicBtn.textContent = '♪';
+                }
+            }
+
+            musicBtn.addEventListener('click', function() { toggleMusic(); });
+            document.addEventListener('touchstart', function() {
+                if (!audioCtx) audioCtx = createAmbientMusic();
+            }, { once: true });
+
+            // ============================================================
+            // 14. 提示系统（保持不变）
+            // ============================================================
+            document.querySelectorAll('.hint-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const target = document.getElementById(this.dataset.target);
+                    if (target) {
+                        target.classList.toggle('open');
+                        if (target.classList.contains('ultimate') && target.classList.contains('open')) {
+                            triggerSparkles(8);
+                        }
+                    }
+                });
+            });
+
+            // ============================================================
+            // 15. 全局优化
+            // ============================================================
+            document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
+
+            document.querySelectorAll('button, .shard-item').forEach(el => {
+                el.addEventListener('touchstart', function() {
+                    this.style.transition = 'transform 0.1s';
+                }, { passive: true });
+            });
+
+            console.log('✦ 夏日奔赴 · fufu 生日解谜 ✦');
+            console.log('📸 图片占位提示：请替换各关卡中的图片 src');
+            console.log('🎵 音乐：Web Audio 氛围音，可替换为真实音频');
+            console.log('🔑 所有密码配置在 CONFIG 中');
+            console.log('🖱️ 最终页面点击任意空白处，逐行显示祝福');
+            console.log('🌍 背景浮动多语言「生日快乐 fufu」，随机出现');
+            console.log('🎁 文字全部显示后，礼物按钮浮现，点击跳转礼物页');
+
+            window.__CONFIG = CONFIG;
+
+        })();
+    </script>
+
+</body>
+</html>
